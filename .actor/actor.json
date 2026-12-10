@@ -1,0 +1,35 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "protobuf-schema-diff-mcp",
+    "exampleRunInput": {
+        "body": "{\"includeAst\":true,\"lintOnly\":false,\"dryRun\":true}",
+        "contentType": "application/json"
+    },
+    "version": "0.1",
+    "buildTag": "latest",
+    "usesStandbyMode": false,
+    "defaultRunOptions": {
+        "build": "latest",
+        "timeoutSecs": 300,
+        "memoryMbytes": 512
+    },
+    "meta": {
+        "templateId": "python-empty",
+        "generatedBy": "Antigravity with Gemini"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile",
+    "title": "Protobuf Schema Diff MCP - Proto Wire Linter",
+    "description": "Parse proto2 and proto3 schemas locally into a structured AST, lint definitions, and detect wire-breaking field, enum, reserved tag, and RPC service changes for CI/CD.",
+    "seoTitle": "Protocol Buffers .proto AST & Breaking Diff",
+    "seoDescription": "Parse proto2 and proto3 schemas locally, lint definitions, and detect wire-breaking field, enum, reserved tag, and RPC service changes for CI/CD.",
+    "categories": [
+        "DEVELOPER_TOOLS",
+        "AI"
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "$schema": "https://apify.com/schemas/v1/input.ide.json",
+    "title": "Protobuf Schema Diff & Linter Input",
+    "description": "Compare baseline and candidate .proto (proto2/proto3) definitions locally to detect wire-breaking changes, lint violations, and CI/CD pass/fail status.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "baselineProto": {
+            "title": "Baseline .proto Definition",
+            "type": "string",
+            "description": "Baseline .proto (proto2/proto3) schema text.",
+            "editor": "textarea",
+            "default": "syntax = \"proto3\";\n\npackage acme.billing.v1;\n\nimport \"google/protobuf/timestamp.proto\";\n\nenum InvoiceStatus {\n  INVOICE_STATUS_UNSPECIFIED = 0;\n  INVOICE_STATUS_DRAFT = 1;\n  INVOICE_STATUS_OPEN = 2;\n  INVOICE_STATUS_PAID = 3;\n}\n\nmessage LineItem {\n  string sku = 1;\n  int32 quantity = 2;\n  int64 unit_amount_cents = 3;\n}\n\nmessage Invoice {\n  string invoice_id = 1;\n  string customer_id = 2;\n  InvoiceStatus status = 3;\n  repeated LineItem items = 4;\n  google.protobuf.Timestamp issued_at = 5;\n  string legacy_note = 6;\n  reserved 99;\n}\n\nmessage GetInvoiceRequest {\n  string invoice_id = 1;\n}\n\nmessage GetInvoiceResponse {\n  Invoice invoice = 1;\n}\n\nservice BillingService {\n  rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse);\n}\n",
+            "prefill": "syntax = \"proto3\";\n\npackage acme.billing.v1;\n\nimport \"google/protobuf/timestamp.proto\";\n\nenum InvoiceStatus {\n  INVOICE_STATUS_UNSPECIFIED = 0;\n  INVOICE_STATUS_DRAFT = 1;\n  INVOICE_STATUS_OPEN = 2;\n  INVOICE_STATUS_PAID = 3;\n}\n\nmessage LineItem {\n  string sku = 1;\n  int32 quantity = 2;\n  int64 unit_amount_cents = 3;\n}\n\nmessage Invoice {\n  string invoice_id = 1;\n  string customer_id = 2;\n  InvoiceStatus status = 3;\n  repeated LineItem items = 4;\n  google.protobuf.Timestamp issued_at = 5;\n  string legacy_note = 6;\n  reserved 99;\n}\n\nmessage GetInvoiceRequest {\n  string invoice_id = 1;\n}\n\nmessage GetInvoiceResponse {\n  Invoice invoice = 1;\n}\n\nservice BillingService {\n  rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse);\n}\n"
+        },
+        "candidateProto": {
+            "title": "Candidate .proto Definition",
+            "type": "string",
+            "description": "Candidate .proto schema text to check for wire-breaking changes against baselineProto.",
+            "editor": "textarea",
+            "default": "syntax = \"proto3\";\n\npackage acme.billing.v1;\n\nimport \"google/protobuf/timestamp.proto\";\n\nenum InvoiceStatus {\n  INVOICE_STATUS_UNSPECIFIED = 0;\n  INVOICE_STATUS_DRAFT = 1;\n  INVOICE_STATUS_OPEN = 2;\n  INVOICE_STATUS_VOID = 4;\n}\n\nmessage LineItem {\n  string sku = 1;\n  sint32 quantity = 2;\n  int64 unit_amount_cents = 3;\n}\n\nmessage Invoice {\n  string invoice_id = 1;\n  string customer_id = 2;\n  InvoiceStatus status = 3;\n  repeated LineItem items = 4;\n  google.protobuf.Timestamp issued_at = 5;\n  string currency = 7;\n  string reuse_reserved = 99;\n  reserved 99;\n}\n\nmessage GetInvoiceRequest {\n  string invoice_id = 1;\n}\n\nmessage GetInvoiceResponse {\n  Invoice invoice = 1;\n}\n\nservice BillingService {\n  rpc GetInvoice(GetInvoiceRequest) returns (stream GetInvoiceResponse);\n}\n",
+            "prefill": "syntax = \"proto3\";\n\npackage acme.billing.v1;\n\nimport \"google/protobuf/timestamp.proto\";\n\nenum InvoiceStatus {\n  INVOICE_STATUS_UNSPECIFIED = 0;\n  INVOICE_STATUS_DRAFT = 1;\n  INVOICE_STATUS_OPEN = 2;\n  INVOICE_STATUS_VOID = 4;\n}\n\nmessage LineItem {\n  string sku = 1;\n  sint32 quantity = 2;\n  int64 unit_amount_cents = 3;\n}\n\nmessage Invoice {\n  string invoice_id = 1;\n  string customer_id = 2;\n  InvoiceStatus status = 3;\n  repeated LineItem items = 4;\n  google.protobuf.Timestamp issued_at = 5;\n  string currency = 7;\n  string reuse_reserved = 99;\n  reserved 99;\n}\n\nmessage GetInvoiceRequest {\n  string invoice_id = 1;\n}\n\nmessage GetInvoiceResponse {\n  Invoice invoice = 1;\n}\n\nservice BillingService {\n  rpc GetInvoice(GetInvoiceRequest) returns (stream GetInvoiceResponse);\n}\n"
+        },
+        "baselineUrl": {
+            "title": "Baseline .proto URL (Optional)",
+            "type": "string",
+            "description": "Optional public HTTP/HTTPS URL to fetch the baseline .proto file (overrides baselineProto if provided).",
+            "editor": "textfield"
+        },
+        "candidateUrl": {
+            "title": "Candidate .proto URL (Optional)",
+            "type": "string",
+            "description": "Optional public HTTP/HTTPS URL to fetch the candidate .proto file (overrides candidateProto if provided).",
+            "editor": "textfield"
+        },
+        "lintOnly": {
+            "title": "Lint Only Mode",
+            "type": "boolean",
+            "description": "When true, only parses and lints the candidate (or baseline) .proto without running a baseline-vs-candidate diff.",
+            "editor": "checkbox",
+            "default": false,
+            "prefill": false
+        },
+        "includeAst": {
+            "title": "Include Parsed AST",
+            "type": "boolean",
+            "description": "Include full structured message, enum, and service AST dictionaries in the dataset output.",
+            "editor": "checkbox",
+            "default": true,
+            "prefill": true
+        },
+        "failOnBreaking": {
+            "title": "CI Gate Fails on Breaking Changes",
+            "type": "boolean",
+            "description": "Sets ciGate.passed = false when one or more breaking changes are detected.",
+            "editor": "checkbox",
+            "default": true,
+            "prefill": true
+        },
+        "dryRun": {
+            "title": "Dry Run Mode",
+            "type": "boolean",
+            "description": "When true, executes full local .proto parsing, linting, and wire-breaking diffing without Pay-Per-Event charges.",
+            "editor": "checkbox",
+            "default": true,
+            "prefill": true
+        }
+    },
+    "required": []
+}

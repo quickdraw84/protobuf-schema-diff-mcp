@@ -1,0 +1,36 @@
+{
+    "$schema": "https://apify.com/schemas/v1/dataset.ide.json",
+    "actorSpecification": 1,
+    "fields": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+            "mode": { "type": "string", "enum": ["diff", "lint"] },
+            "ciGate": { "type": "object" },
+            "summary": { "type": "object" },
+            "findings": { "type": "array" },
+            "lintFindings": { "type": "array" },
+            "baselineAst": { "type": ["object", "null"] },
+            "candidateAst": { "type": ["object", "null"] },
+            "status": { "type": "string" },
+            "dryRun": { "type": "boolean" }
+        },
+        "required": ["mode", "ciGate", "summary", "findings", "lintFindings", "status", "dryRun"]
+    },
+    "views": {
+        "overview": {
+            "title": "Protobuf Schema Diff Overview",
+            "transformation": {
+                "fields": ["mode", "status", "dryRun"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "mode": { "label": "Mode", "format": "text" },
+                    "status": { "label": "Status", "format": "text" },
+                    "dryRun": { "label": "Dry Run", "format": "boolean" }
+                }
+            }
+        }
+    }
+}
